@@ -2910,12 +2910,18 @@ static int check_p25_roam_screen(void)
 {
 	char err[200] = "";
 	sim_reset(sim_geom_find("240x320i10x5"), SIM_MAP_K);
-	if (!sim_run("p25 ok 8 8 expect:screen=p25-roam expect:shows=Current_site ok expect:shows=Scanning p25t:2 p25site:ABC,253,247 expect:shows=Ridge expect:shows=253-247 p25site:ABD,253,248 expect:shows=253-248 down down down down down down ok expect:screen=p25-roam-neighbors expect:shows=253-249 back down ok expect:screen=p25-roam-history expect:shows=253-248 expect:shows=253-247", err, sizeof err)) {
+	if (!sim_run("p25 ok 8 8 expect:screen=p25-roam expect:shows=Current_site ok expect:shows=Scanning p25t:2 p25site:ABC,253,247 expect:shows=Ridge expect:shows=253-247 p25site:ABD,253,248 expect:shows=253-248 down down down down down down down ok expect:screen=p25-roam-neighbors expect:shows=253-249 back down ok expect:screen=p25-roam-history expect:shows=253-248 expect:shows=253-247", err, sizeof err)) {
 		printf("FAIL P25T Roam: %s\n", err);
 		return 1;
 	}
 	sim_reset(sim_geom_find("240x320i10x5"), SIM_MAP_K);
-	if (!sim_run("p25 ok 8 8 p25neighbors down down down down down down ok expect:screen=p25-roam-neighbors expect:shows=2-101 up expect:shows=2-112", err, sizeof err)) {
+	if (!sim_run("p25 ok 8 8 ok p25t:2 p25site:ABC,253,247 expect:shows=253-247 down down down down down "
+		     "expect:shows=Skip_site expect:shows=Select ok expect:shows=--", err, sizeof err)) {
+		printf("FAIL P25T Roam site skip: %s\n", err);
+		return 1;
+	}
+	sim_reset(sim_geom_find("240x320i10x5"), SIM_MAP_K);
+	if (!sim_run("p25 ok 8 8 p25neighbors down down down down down down down ok expect:screen=p25-roam-neighbors expect:shows=2-101 up expect:shows=2-112", err, sizeof err)) {
 		printf("FAIL P25T Roam full neighbor list: %s\n", err);
 		return 1;
 	}

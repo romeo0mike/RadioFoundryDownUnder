@@ -7134,7 +7134,7 @@ static void disc_enter(void) { disc_edit = 0; disc_site = -1; disc_listen_reques
 static void disc_leave(void) { disc_edit = 0; disc_site = -1; radio_req_discovery(0, 0); }
 static uint32_t roam_start = P25_DISCOVERY_START, roam_end = P25_DISCOVERY_END;
 static disc_source_t roam_source = DISC_SOURCE_NSW;
-enum { ROAM_RUN, ROAM_SOURCE, ROAM_START, ROAM_END, ROAM_SITE, ROAM_FREQ, ROAM_NEIGHBORS, ROAM_HISTORY, ROAM_HOLD, ROAM_GROUP, ROAM_ROWS };
+enum { ROAM_RUN, ROAM_SOURCE, ROAM_START, ROAM_END, ROAM_SITE, ROAM_SKIP_SITE, ROAM_FREQ, ROAM_NEIGHBORS, ROAM_HISTORY, ROAM_HOLD, ROAM_GROUP, ROAM_ROWS };
 static uint16_t p25_roam_count(void)
 {
 	return CONFIG_DMR && CONFIG_CHANNEL_LIST && CONFIG_CHANNEL_EDIT ? ROAM_ROWS : ROAM_GROUP;
@@ -7160,6 +7160,7 @@ static void p25_roam_item(uint16_t i, ui_item_t *it)
 	static const tr_id_t labels[] = {
 		TRN(ROAM_ACTIVE, "Receive only"), TRN(ROAM_SOURCE_LABEL, "Scan source"), TRN(DISC_START_LABEL, "Start frequency"),
 		TRN(DISC_END_LABEL, "End frequency"), TRN(ROAM_CURRENT_SITE, "Current site"),
+		TRN(ROAM_ROW_SKIP_SITE, "Skip site"),
 		TRN(HOME_STATE_P25T_CONTROL, "Control channel"),
 		TRN(ROAM_NEIGHBORS_TITLE, "Neighbors"), TRN(ROAM_HISTORY_TITLE, "Site history"),
 		TRN(P25_HOLD_LABEL, "HOLD"), TRN(CHAN_LABEL_RX_GROUP_LIST, "RX group list"),
@@ -7190,6 +7191,9 @@ static void p25_roam_item(uint16_t i, ui_item_t *it)
 			roam_site_text(&b, v->p25.rfss, v->p25.site,
 				       ui_p25_site_label(v->p25_roam_wacn, v->p25_roam_sysid, v->p25.rfss, v->p25.site));
 		} else sb_str(&b, "--");
+		break;
+	case ROAM_SKIP_SITE:
+		sb_str(&b, linked ? TR(ROAM_SKIP_ACTION, "Select") : "--");
 		break;
 	case ROAM_FREQ:
 		if (linked && v->p25_control_hz) sb_freq(&b, v->p25_control_hz);
@@ -7302,6 +7306,10 @@ static void p25_roam_select(uint16_t i, bool hold)
 #endif
 	} else if (i == ROAM_HOLD) {
 		ui_p25_hold_toggle();
+	} else if (i == ROAM_SKIP_SITE && ui_view()->p25_roaming && ui_view()->discovery_listening &&
+		   (ui_view()->p25.trunk == RADIO_P25_TRUNK_CONTROL || ui_view()->p25.trunk == RADIO_P25_TRUNK_VOICE) &&
+		   ui_view()->p25.rfss != UINT8_MAX && ui_view()->p25.site != UINT8_MAX) {
+		radio_req_p25_skip_site();
 	} else if (i == ROAM_SOURCE && !ui_view()->p25_roaming) {
 		roam_source = (roam_source + 1) % DISC_SOURCE_COUNT;
 	} else if (i == ROAM_NEIGHBORS || i == ROAM_HISTORY) {

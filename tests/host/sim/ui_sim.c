@@ -2003,6 +2003,14 @@ void radio_req_p25_hold(void)
 	view.p25_hold_tg = view.p25_hold_tg ? 0 : view.p25_recent_tg;
 	changed();
 }
+#if CONFIG_P25_DISCOVERY
+void radio_req_p25_skip_site(void)
+{
+	view.p25.trunk = RADIO_P25_TRUNK_HUNT;
+	view.p25.rfss = view.p25.site = UINT8_MAX;
+	changed();
+}
+#endif
 #endif
 void radio_req_reply_cancel(void) { view.dmr.reply_active = false; reply_until = 0; default_target(); changed(); }
 

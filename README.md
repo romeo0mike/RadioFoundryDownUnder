@@ -34,7 +34,7 @@ enables every Custom Tools entry below. The optional RT3S build script uses a se
 | **5 ACARS RX** (experimental) | Choose a regional frequency preset and turn on **Receive only**. The Australian preset at 131.550 MHz is the default. Read aircraft messages on Home or under Messages. | `CONFIG_ACARS=y` |
 | **6 System Stats** | Open the tool to see CPU load, heap and codeplug usage, uptime, last reset, and battery readings. Open **Details** for storage, stack, and modem counters. | `CONFIG_SYSTEM_STATS=y` |
 | **7 SmartScan** | Select **Zones**, then toggle **Scanning**. Recently active channels stay hot for five minutes by default and get an extra check after every four normal stops. | `CONFIG_SMARTSCAN=y` |
-| **8 P25T Roam** | Choose **Manual range** or **NSW Preset** and optionally select an **RX group list**. Turn on **Receive only** to follow unencrypted group calls across sites on the same system. Open **Neighbors** or **Site history** to see learned sites and recent visits. | `CONFIG_P25_DISCOVERY=y` |
+| **8 P25T Roam** | Choose **Manual range** or **NSW Preset** and optionally select an **RX group list**. Turn on **Receive only** to follow unencrypted group calls across sites on the same system. Select **Skip site** to hunt another site. Open **Neighbors** or **Site history** to see learned sites and recent visits. | `CONFIG_P25_DISCOVERY=y` |
 
 **POCSAG Trigger:** In **Pager RX → POCSAG Trigger**, enter a capcode and a saved channel number, then select
 **Arm trigger**. A matching page displays in full and pauses paging while the radio listens on the saved channel.
@@ -58,6 +58,7 @@ for the menu paths and controls.
 <img src="docs/ux/screens/240x320i10x5/custom_tools.png" width="180" alt="Custom Tools menu">
 <img src="docs/ux/screens/240x320i10x5/pager_home.png" width="180" alt="Pager RX inbox on Home">
 <img src="docs/ux/screens/240x320i10x5/p25_discovery_site.png" width="180" alt="Decoded P25 site details">
+<img src="docs/ux/screens/240x320i10x5/p25_roam_skip.png" width="180" alt="P25T Roam menu with Skip site selected">
 </p>
 <p>
 <img src="docs/ux/screens/240x320i10x5/pager_tx.png" width="180" alt="Pager TX setup">

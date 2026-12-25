@@ -1676,6 +1676,44 @@ static void testWacnNeighbor(void)
 	cc_alive = false;
 }
 
+#if CONFIG_P25_DISCOVERY
+static void testRoamSkipSite(void)
+{
+	static p25_follow_cc_t cc[] = { { .hz = HZ_CC1 } };
+	static p25_follow_t f;
+	p25_follow_cfg_t cfg = { .wacn = WACN, .sysid = SYSID, .nac = NAC, .flags = P25_FOLLOW_SKIP_ENC,
+				 .ncc = 1, .cc = cc, .roam = true };
+	p25_roam_site_t neighbor = { .hz = HZ_CC2, .channel = 0x1010, .rfss = 1, .site = 2 };
+	uint8_t b[P25_TSBK_BYTES];
+
+	ntunes = 0;
+	now_ms = 300000;
+	p25_follow_begin(&f, &cfg, &fhooks, NULL, now_ms);
+	retune(&f);
+	p25_follow_seed_neighbors(&f, &neighbor, 1);
+	site_ident(&f, 1);
+	CHECK(view(&f).state == P25_FOLLOW_CONTROL && view(&f).rfss == 1 && view(&f).site == 1,
+	      "roam skip: current site acquired");
+	CHECK(p25_follow_skip_site(&f, now_ms) && view(&f).state == P25_FOLLOW_HUNT &&
+	      tunes[ntunes - 1].hz == HZ_CC2, "roam skip: hunt starts at the next site");
+	retune(&f);
+	mk_net(b, WACN, SYSID);
+	p25_follow_tsbk(&f, b, NAC, now_ms);
+	mk_rfss(b, P25_TSBK_RFSS, SYSID, 1, 0x1004);
+	p25_follow_tsbk(&f, b, NAC, now_ms);
+	CHECK(view(&f).state == P25_FOLLOW_HUNT && tunes[ntunes - 1].hz == HZ_CC1,
+	      "roam skip: old site rejected");
+	retune(&f);
+	mk_net(b, WACN, SYSID);
+	p25_follow_tsbk(&f, b, NAC, now_ms);
+	mk_rfss(b, P25_TSBK_RFSS, SYSID, 2, 0x1010);
+	p25_follow_tsbk(&f, b, NAC, now_ms);
+	CHECK(view(&f).state == P25_FOLLOW_CONTROL && view(&f).rfss == 1 && view(&f).site == 2 &&
+	      !f.skip_active, "roam skip: a different site clears the skip");
+	p25_follow_end(&f);
+}
+#endif
+
 static void testFollowOptions(void)
 {
 	static const uint16_t groups[] = { 200 };
@@ -2808,6 +2846,9 @@ int main(void)
 	testWacnExtended();
 	testWacnLinkControl();
 	testWacnNeighbor();
+#if CONFIG_P25_DISCOVERY
+	testRoamSkipSite();
+#endif
 	testSysidBlocked();
 	testFuzz();
 	testAirSystem();

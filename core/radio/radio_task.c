@@ -1087,6 +1087,7 @@ void radio_req_p25_roam(int32_t start, uint32_t end, uint16_t rx_group)
 	radio_req_t req = { .type = RREQ_P25_ROAM, .p25_roam_group = rx_group, .arg = start, .arg2 = end };
 	send(&req, pdMS_TO_TICKS(50));
 }
+void radio_req_p25_skip_site(void) { post(RREQ_P25_SKIP_SITE, 0, pdMS_TO_TICKS(50)); }
 void radio_req_discovery_listen(unsigned index) { post(RREQ_P25_DISCOVERY_LISTEN, (int32_t)index, pdMS_TO_TICKS(50)); }
 void radio_req_discovery(int32_t start, uint32_t end) { post_pair(RREQ_P25_DISCOVERY, start, end, pdMS_TO_TICKS(50)); }
 #endif

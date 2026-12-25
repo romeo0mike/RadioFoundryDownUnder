@@ -183,6 +183,8 @@ static void cc_learn(p25_follow_t *f, uint16_t ch, uint8_t rfss, uint8_t site)
 #endif
 }
 
+static void hunt_start_at(p25_follow_t *f, uint32_t now, uint8_t start);
+
 #if CONFIG_P25_DISCOVERY
 static void roam_confirm_site(p25_follow_t *f, uint8_t rfss, uint8_t site)
 {
@@ -202,6 +204,8 @@ static void roam_confirm_site(p25_follow_t *f, uint8_t rfss, uint8_t site)
 		f->view.learned = f->nlearn;
 		f->probe_good = UINT8_MAX;
 		f->tried = 0;
+		if (f->skip_active && (f->skip_rfss != rfss || f->skip_site != site))
+			f->skip_active = false;
 	}
 	f->roam_rfss = rfss;
 	f->roam_site = site;
@@ -228,6 +232,24 @@ uint8_t p25_follow_neighbors(const p25_follow_t *f, p25_roam_site_t out[P25_FOLL
 			.rfss = f->neighbor_rfss[i], .site = f->neighbor_site[i] };
 	}
 	return count;
+}
+
+bool p25_follow_skip_site(p25_follow_t *f, uint32_t now)
+{
+	uint8_t n = cc_count(f);
+
+	if (!f->cfg->roam || (f->view.state != P25_FOLLOW_CONTROL && f->view.state != P25_FOLLOW_VOICE) ||
+	    f->view.rfss == UINT8_MAX || f->view.site == UINT8_MAX || !n)
+		return false;
+	f->skip_rfss = f->view.rfss;
+	f->skip_site = f->view.site;
+	f->skip_active = true;
+	f->probe_good = UINT8_MAX;
+	uint8_t next = f->good < n ? (uint8_t)(f->good + 1u) : 0;
+	if (next >= n)
+		next = 0;
+	hunt_start_at(f, now, next);
+	return true;
 }
 #endif
 
@@ -322,7 +344,7 @@ static bool regroup_related(const p25_follow_t *f, uint16_t a, uint16_t b)
 	return false;
 }
 
-static void hunt_start(p25_follow_t *f, uint32_t now)
+static void hunt_start_at(p25_follow_t *f, uint32_t now, uint8_t start)
 {
 	regroup_clear(f);
 	acc_lost(f);
@@ -336,12 +358,18 @@ static void hunt_start(p25_follow_t *f, uint32_t now)
 	f->t_nocc = now;
 	f->tried = 0;
 	f->backoff = P25_FOLLOW_BACKOFF_MS;
-	f->view.cc = f->good < cc_count(f) ? f->good : 0;
+	f->view.cc = start < cc_count(f) ? start : 0;
+	hunt_try(f, now);
+}
+
+static void hunt_start(p25_follow_t *f, uint32_t now)
+{
+	uint8_t start = f->good < cc_count(f) ? f->good : 0;
 #if CONFIG_P25_DISCOVERY
 	if (f->cfg->roam && f->probe_good < f->nlearn)
-		f->view.cc = (uint8_t)(f->cfg->ncc + f->probe_good);
+		start = (uint8_t)(f->cfg->ncc + f->probe_good);
 #endif
-	hunt_try(f, now);
+	hunt_start_at(f, now, start);
 }
 
 static void accept(p25_follow_t *f, uint16_t nac, uint32_t now)
@@ -997,6 +1025,11 @@ static void on_block(p25_follow_t *f, const uint8_t blk[P25_TSBK_BYTES], uint16_
 		if (c->roam) {
 			if (m.u.site.sysid != c->sysid)
 				break;
+			if (f->skip_active && m.u.site.rfss == f->skip_rfss && m.u.site.site == f->skip_site) {
+				f->view.state = P25_FOLLOW_HUNT;
+				hunt_next(f, now);
+				return;
+			}
 			roam_confirm_site(f, m.u.site.rfss, m.u.site.site);
 		}
 #endif

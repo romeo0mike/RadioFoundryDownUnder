@@ -251,7 +251,9 @@ typedef struct {
 	uint32_t neighbor_hz[P25_FOLLOW_LEARN];
 	uint8_t neighbor_rfss[P25_FOLLOW_LEARN], neighbor_site[P25_FOLLOW_LEARN];
 	uint8_t roam_rfss, roam_site;	// last confirmed site, kept during a hunt
+	uint8_t skip_rfss, skip_site;	// site ignored until a different one is confirmed
 	uint8_t probe_good;	// the last verified neighbor, or UINT8_MAX
+	bool skip_active;
 #endif
 	uint8_t phase;		// in a hunt: dwell, identity wait, backoff
 	bool left_wrong : 1;
@@ -294,6 +296,7 @@ void p25_follow_view(const p25_follow_t *f, p25_follow_view_t *out);
 #if CONFIG_P25_DISCOVERY
 void p25_follow_seed_neighbors(p25_follow_t *f, const p25_roam_site_t *sites, uint8_t count);
 uint8_t p25_follow_neighbors(const p25_follow_t *f, p25_roam_site_t out[P25_FOLLOW_LEARN]);
+bool p25_follow_skip_site(p25_follow_t *f, uint32_t now);
 #endif
 
 // ── The transmit side (cfg.flags P25_FOLLOW_TX) ──

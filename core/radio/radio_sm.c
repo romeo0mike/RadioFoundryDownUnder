@@ -11491,6 +11491,12 @@ void radio_sm_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
 	}
 #endif
 #if CONFIG_P25_DISCOVERY
+	if (req->type == RREQ_P25_SKIP_SITE) {
+#if CONFIG_P25_TRUNK
+		radio_p25_trunk_skip_site();
+#endif
+		return;
+	}
 	if (req->type == RREQ_P25_ROAM) {
 		if (!sm->discovery_held) {
 			discovery_enter(sm, req->arg, req->arg2, now_ms);

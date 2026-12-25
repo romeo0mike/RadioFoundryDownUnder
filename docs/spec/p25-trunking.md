@@ -39,6 +39,10 @@ encrypted calls. Releasing the hold restores the configured all-talkgroup select
 incoming calls. It survives Roam site changes and fallback sweeps, and clears when leaving Roam or tuning away
 from a regular trunked channel.
 
+**Skip current site** in the Roam menu leaves the acquired site and hunts the next known control channel. The
+site remains skipped until another site is confirmed. If no other site is found, the configured discovery sweep
+resumes through the ordinary range-recovery fallback.
+
 State:
 
 | Part | Written | Host tested | Run on a radio |

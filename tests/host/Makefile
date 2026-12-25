@@ -198,12 +198,12 @@ imbeVoiceGen: imbeVoiceGen.c $(MBE) $(wildcard $(CORE)/mbe/*.h) $(CORE)/dsp/fxp.
 voice-data: imbeVoiceGen
 	for v in $(VOICE_SETS); do ./imbeVoiceGen $(VOICE)/$$v.pcm $(VOICE)/$$v.imbe $(VOICE)/$${v}_imbe_decoded.wav || exit 1; done
 .PHONY: voice-data
-# The receive-only P25 trunking follower (CONFIG_P25_TRUNK): its signaling, and whole systems through the soft modem
+# The receive-only P25 trunking follower (CONFIG_P25_TRUNK): its signaling, site skip, and whole systems through the soft modem
 TESTS   += p25TrunkTest
 P25TRUNK := $(CORE)/p25/p25_tsbk.c $(CORE)/p25/p25_follow.c $(CORE)/p25/p25_engine.c $(CORE)/air/air_session.c \
             $(CORE)/air/air_framer.c $(CORE)/air/air_softmodem.c $(P25) $(FEC) $(RXSEEN)
 p25TrunkTest: p25TrunkTest.c $(P25TRUNK) $(wildcard $(CORE)/p25/*.h) $(wildcard $(CORE)/air/*.h) $(ROOT)/hal/hal_air.h
-	$(CC) $(CFLAGS) -I$(ROOT)/hal -Wshadow -DCONFIG_AIR=1 -DCONFIG_P25=1 -DCONFIG_P25_TRUNK=1 -DCONFIG_P25_PHASE2=1 -DCONFIG_DMR=1 -o $@ p25TrunkTest.c $(P25TRUNK) -lm
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -Wshadow -DCONFIG_AIR=1 -DCONFIG_P25=1 -DCONFIG_P25_TRUNK=1 -DCONFIG_P25_DISCOVERY=1 -DCONFIG_P25_PHASE2=1 -DCONFIG_DMR=1 -o $@ p25TrunkTest.c $(P25TRUNK) -lm
 
 # P25 Phase 2 outbound receive (CONFIG_P25_PHASE2): its codes against the standard, whole channels into the engine
 TESTS   += p25p2Test
@@ -2583,9 +2583,10 @@ uiFlowTestCustomTools: uiFlowTest.c $(UIDEPS)
 ui-gallery-custom-tools: uiSimCustomTools
 	./uiSimCustomTools --geom 240x320i10x5 --map K --script 'ok 7 8 up ok expect:shows=Top_knob expect:focus=Top_knob' --out $(ROOT)/docs/ux/screens/240x320i10x5/settings_top_knob.png
 	./uiSimCustomTools --geom 240x320i10x5 --map K --script 'p25 ok 8 8 expect:screen=p25-roam ok p25t:2 p25site:ABC,253,247 expect:shows=253-247' --out $(ROOT)/docs/ux/screens/240x320i10x5/p25_roam.png
+	./uiSimCustomTools --geom 240x320i10x5 --map K --script 'p25 ok 8 8 ok p25t:2 p25site:ABC,253,247 down down down down down expect:shows=Skip_site expect:shows=Select' --out $(ROOT)/docs/ux/screens/240x320i10x5/p25_roam_skip.png
 	./uiSimCustomTools --geom 240x320i10x5 --map K --script 'p25 dlmode:fm ok 7 2 up up ok back back back ok 8 8 ok back back back p25t:2 p25site:ABC,253,247,ABCDE,123 p25rate:40 expect:screen=home expect:shows=Cabbage_Tree_Mtn expect:shows=40_TSBK/s' --out $(ROOT)/docs/ux/screens/240x320i10x5/p25_roam_home.png
-	./uiSimCustomTools --geom 240x320i10x5 --map K --script 'p25 ok 8 8 ok p25t:2 p25site:ABC,253,247 down down down down down down ok expect:screen=p25-roam-neighbors expect:shows=253-248' --out $(ROOT)/docs/ux/screens/240x320i10x5/p25_roam_neighbors.png
-	./uiSimCustomTools --geom 240x320i10x5 --map K --script 'p25 ok 8 8 ok p25t:2 p25site:ABC,253,247 p25site:ABD,253,248 down down down down down down down ok expect:screen=p25-roam-history expect:shows=253-247 expect:shows=253-248' --out $(ROOT)/docs/ux/screens/240x320i10x5/p25_roam_history.png
+	./uiSimCustomTools --geom 240x320i10x5 --map K --script 'p25 ok 8 8 ok p25t:2 p25site:ABC,253,247 down down down down down down down ok expect:screen=p25-roam-neighbors expect:shows=253-248' --out $(ROOT)/docs/ux/screens/240x320i10x5/p25_roam_neighbors.png
+	./uiSimCustomTools --geom 240x320i10x5 --map K --script 'p25 ok 8 8 ok p25t:2 p25site:ABC,253,247 p25site:ABD,253,248 down down down down down down down down ok expect:screen=p25-roam-history expect:shows=253-247 expect:shows=253-248' --out $(ROOT)/docs/ux/screens/240x320i10x5/p25_roam_history.png
 	./uiSimCustomTools --geom 240x320i10x5 --map K --script 'chkind:0,p25,Demo_P25 up down ok 7 2 up up ok back back back p25t:3,201 p25site:ABC,253,247,ABCDE,123 p25rx:9991234,201 expect:screen=home p25rxend p25t:2,201 p25site:ABC,253,247,ABCDE,123 p25rate:40 expect:shows=40_TSBK/s expect:shows=Cabbage_Tree_Mtn' --out $(ROOT)/docs/ux/screens/240x320i10x5/p25_home_call.png
 	./uiSimCustomTools --geom 240x320i10x5 --map K --script 'chkind:0,p25,Demo_P25 up down ok 7 2 up up ok ok back back back p25t:3,201 p25site:ABC,253,247,ABCDE,123 p25rx:9991234,201 expect:screen=home p25rxend p25t:2,201 p25site:ABC,253,247,ABCDE,123 p25rate:40 expect:shows=40_TSBK/s expect:shows=Cabbage_Tree_Mtn' --out $(ROOT)/docs/ux/screens/240x320i10x5/p25_home_site.png
 	./uiSimCustomTools --geom 240x320i10x5 --map K --script 'pagertriggerfm ok 8 1 ok down down down ok down ok 1 2 3 4 5 6 7 ok down ok 3 ok up up ok pagerpage:CREW_MEETING_AT_14_30 expect:screen=pager-trigger-page' --out $(ROOT)/docs/ux/screens/240x320i10x5/pager_trigger.png

@@ -155,6 +155,8 @@ back to the scan. It retains the neighbor list until it confirms a different sit
    shows learned sites, and **Site history** retains the last six site visits. Starting a new session clears both lists.
 3. Return to Home to see the selected P25T layout with live Roam status. Reopen P25T Roam and turn off
    **Receive only** to restore your previous channel.
+4. On an acquired site, select **Skip site** to hunt another known control channel. The skipped site stays ignored
+   until Roam confirms a different site. If no other site answers, the configured discovery scan resumes.
 
 Roam is passive and sends no registration or affiliation. See the [Roam operating guide](docs/user/10-messages-and-signaling.md#p25t-roam).
 

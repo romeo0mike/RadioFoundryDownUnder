@@ -280,6 +280,8 @@ network and site IDs match. **Site history** shows the last six site visits, new
 first. The list records sites the radio acquired for listening. Return to Home to see the active P25T layout with a
 **Roam** indicator. The display shows scanning or reacquisition until a site is available. Open **P25T Roam**
 again and turn **Receive only** off to restore the previous channel. Starting Roam again clears both lists.
+On an acquired site, select **Skip site** to leave the site and hunt another known control channel. Roam keeps that
+site skipped until it confirms another site. If no other site answers, the configured discovery scan resumes.
 
 With **All talkgroups** selected, press **#** on Home or in P25T Roam to hold the current or last-heard talkgroup.
 The **HOLD** row shows its name or numeric ID. Press **#** again or select the row to release the hold.
@@ -290,7 +292,8 @@ seconds while on the control channel. If the site drops out, it tries learned ch
 scan for the same system. The radio follows supported unencrypted voice calls passively. It sends no affiliation or
 registration. A call grant can be missed during a neighbor check.
 
-![P25T Roam showing the current RFSS and Site ID](../ux/screens/240x320i10x5/p25_roam.png)
+![P25T Roam showing the current RFSS and Site ID with Skip site available](../ux/screens/240x320i10x5/p25_roam.png)
+![P25T Roam with Skip site selected](../ux/screens/240x320i10x5/p25_roam_skip.png)
 
 ![Call Focus Home display while P25T Roam follows a site](../ux/screens/240x320i10x5/p25_roam_home.png)
 

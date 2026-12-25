@@ -89,6 +89,9 @@ typedef struct {
 	bool ptt, talk_end;
 	uint16_t manual_tg;		// radio task request, applied inside the follower lock
 	uint8_t ptt_seq, ptt_done;
+#if CONFIG_P25_DISCOVERY
+	uint8_t skip_site_seq, skip_site_done;
+#endif
 #if CONFIG_P25_TSBK_RATE
 	uint32_t rate_ms, rate_blocks;
 	uint8_t tsbk_rate;
@@ -844,6 +847,12 @@ static void trunk_service(p25_mem_t *m)
 		p25_follow_retuned(&t->f, now);
 	}
 	p25_follow_hold(&t->f, t->manual_tg, now);
+#if CONFIG_P25_DISCOVERY
+	if (t->skip_site_done != t->skip_site_seq) {
+		t->skip_site_done = t->skip_site_seq;
+		p25_follow_skip_site(&t->f, now);
+	}
+#endif
 	if (t->talk_end) {
 		t->talk_end = false;
 		p25_follow_talk_end(&t->f, now);
@@ -1165,6 +1174,9 @@ static bool p25_begin(const channel_t *ch, uint16_t number, uint32_t own_id, int
 		t->ptt = t->talk_end = false;
 		t->manual_tg = hold_tg;
 		t->ptt_seq = t->ptt_done = 0;
+#if CONFIG_P25_DISCOVERY
+		t->skip_site_seq = t->skip_site_done = 0;
+#endif
 		twhy = RADIO_TRUNK_WHY_NONE;
 		t->owed = false;
 		t->in_prov = t->in_radio = 0;
@@ -1481,6 +1493,13 @@ void radio_p25_trunk_hold(uint16_t tg)
 	if (radio_p25_trunked())
 		mem->trunk.manual_tg = tg;
 }
+#if CONFIG_P25_DISCOVERY
+void radio_p25_trunk_skip_site(void)
+{
+	if (radio_p25_trunked())
+		mem->trunk.skip_site_seq++;
+}
+#endif
 #endif
 
 bool radio_p25_trunked(void)

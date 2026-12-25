@@ -4094,6 +4094,11 @@ msgctxt "ROAM_CURRENT_SITE"
 msgid "Current site"
 msgstr "当前站点"
 
+#: core/ui/ui_menus.c
+msgctxt "ROAM_ROW_SKIP_SITE"
+msgid "Skip site"
+msgstr "跳过站点"
+
 #: core/ui/ui_menus.c core/ui/ui_screens.c
 msgctxt "HOME_STATE_P25T_CONTROL"
 msgid "Control channel"
@@ -4123,6 +4128,11 @@ msgstr "失败"
 msgctxt "DISC_SCANNING"
 msgid "Scanning"
 msgstr "正在扫描"
+
+#: core/ui/ui_menus.c
+msgctxt "ROAM_SKIP_ACTION"
+msgid "Select"
+msgstr "选择"
 
 #: core/ui/ui_menus.c
 msgctxt "ROAM_HISTORY_EMPTY"

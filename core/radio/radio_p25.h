@@ -205,6 +205,9 @@ bool radio_p25_trunked(void);
 #if CONFIG_P25_TRUNK
 bool radio_p25_trunk_all_groups(void);
 void radio_p25_trunk_hold(uint16_t tg);
+#if CONFIG_P25_DISCOVERY
+void radio_p25_trunk_skip_site(void);
+#endif
 #endif
 void radio_p25_retuned(void);
 // The settings or the channel's parameters changed: the engine takes them (not while transmitting)
